@@ -25,6 +25,7 @@ import { renderBasicsSummary, loadBasicsData, targetScale } from "./sections/bas
 import { alikeStrip } from "./controls/alike.js";
 import { renderPublish } from "./publish.js";
 import { renderRules, loadRulesData } from "./sections/rules.js";
+import { wrapLetters } from "./letters.js";
 
 const slot = (id) => document.querySelector(`[data-ft="${id}"]`);
 /** A labeled specimen: what it is, and where it comes from. */
@@ -341,6 +342,31 @@ function renderPopup() {
   );
 }
 
+// ── AI Tools: ways the three group titles can look ──────────
+function renderAiToolStyles() {
+  const titles = ["What you're using and why", "How it operates", "Who is involved"];
+  // each treatment, with one field label under the first title so the contrast shows
+  const stack = (make) => el("div", {}, ...titles.map((title, i) => el("div", {},
+    make(title),
+    i ? null : el("p", { className: "mono-u", textContent: "Purpose" }),
+    i ? null : el("p", { className: "field-hint", textContent: "What community need does it address?" }))));
+  slot("ai-tools").append(
+    el("p", { className: "field-hint", textContent: "Ways the three group titles can look, from styles already on this page. Field labels stay small mono capitals. The module uses Heading 3." }),
+    group("Heading 3", "styles.css h3 — used for these titles",
+      stack((title) => el("h3", { textContent: title }))),
+    group("Heading 2", "styles.css h2 — a module section’s title (Costs, Platform): orange Argent",
+      stack((title) => wrapLetters(el("h2", { textContent: title })))),
+    group("Small italic lede", "styles.css .lede.lede-small",
+      stack((title) => el("p", { className: "lede lede-small", textContent: title }))),
+    group("Sub-fold heading", "make.css .fold-3 > h3 — bold sans, the size of a group inside a section",
+      stack((title) => el("div", { className: "fold-3" }, el("h3", { textContent: title })))),
+    group("Label with a rule", "docs.css .section-label",
+      stack((title) => el("p", { className: "section-label mono-u", textContent: title }))),
+    group("Mono capitals, a little larger", "what the titles were: .mono-u at 1em, just above the field label",
+      stack((title) => el("p", { className: "mono-u", style: "font-size: 1em", textContent: title }))),
+  );
+}
+
 // ── view modes (js/view-modes.js): one sample card as each mode shows it ──
 async function renderViewModes() {
   const [data, defaults] = await Promise.all([loadExportData(), loadModuleDefaults()]);
@@ -393,6 +419,7 @@ renderScales(scaleData);
 renderSuggest([...countries.countries, ...countries.regions.map((r) => ({ ...r, note: "region" }))]);
 renderRowsAndPicks(decisions.items, conflict.items);
 renderFolds();
+renderAiToolStyles();
 renderNotes();
 renderPopup();
 await renderSummaries(rulesData);

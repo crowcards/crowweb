@@ -121,8 +121,8 @@
 
 /* ── form fields (Basics and later modules) ──────────────── */
 .fields { margin: 1.5rem 0 2rem; }
-/* a group of questions inside one AI tool: the same mono capitals as the field labels, a little larger */
-.fields > .ai-group { font-size: 1em; }
+/* a group of questions inside one AI tool: a heading (styles.css h3), not another field label */
+.fields > .ai-group { margin: 0.25em 0 0.65rem; }
 /* a follow-up under a choice: Other's text, or the company when the model is external */
 .field > .ai-follow { margin-top: 0.75rem; }
 .field > .ai-follow.field { margin-bottom: 0; }

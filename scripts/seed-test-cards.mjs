@@ -122,9 +122,9 @@ log(rep, "Published Foggy, with 2 reports (in the emulator's Firestore → repor
 const draft = await make("Draft Without Email", (card) => ({ modules: ["membership"], basics: { ...card.basics, name: "Draft Without Email", type: "hobby", format: "discussion_forum", size: "small", targetScales: { participatory: 3, transparent: 3, hierarchical: 3 }, values: ["learning"] } }));
 log(draft, "A draft: name and type, no contact email", "Export → Publish says what's missing (the email) and is refused; add an email and it publishes v1 (Minimal by default).");
 
-// 11–17: the card on different platforms and with different kinds of answers, all published Full
+// 11–18: the card on different platforms and with different kinds of answers, all published Full
 // (one Misty), to check how each part looks: yes / no / varies, every joining tier, notes long
-// and short, many tools, regions, missing modules, custom modules
+// and short, many tools, regions, missing modules, custom modules, one AI moderation tool
 const VERY_LONG = "New members get a buddy for their first month: someone who answers questions, shows them where the tools and the meeting notes live, and checks in after the first two meetings. Buddies volunteer for a season at a time and get a short guide. If it isn't working out, either of you can ask the coordinators for a different buddy, no questions asked. We review the buddy guide every spring, and anyone can suggest changes.";
 const variety = (name, fill) => (card) => {
   const v = fill(card);
@@ -209,6 +209,23 @@ const varieties = [
     customModules: [
       { id: "cm_v1", name: "Shares", description: "How member shares work.", fields: [{ id: "f_v1", label: "Share price", type: "text", value: "500 €, payable over a year" }, { id: "f_v2", label: "Votes per member", type: "radio", value: "One", options: ["One", "By shares"] }] },
       { id: "cm_v2", name: "Wellbeing", description: "", fields: [{ id: "f_v3", label: "How rested is the team?", type: "scale", value: 7, min: 0, max: 10, low: "Exhausted", high: "Rested" }, { id: "f_v4", label: "What we offer", type: "checkbox", value: ["Paid sick days", "Flexible shifts"], options: ["Paid sick days", "Flexible shifts", "Therapy budget"] }] }],
+  })],
+  ["Variety: Night Watch", "AI Tools only, Full: one hypothetical moderation tool. Purpose Moderation; External · Anthropic; the draft is kept 90 days; Active at all times; a moderator reviews. In the editor, the three group titles, and Processing asks what happens to the data, whether it is stored, and for how long.", (card) => ({
+    modules: ["aiTools"],
+    basics: { type: "hobby", format: "discussion_forum", size: "medium", keywords: ["forum", "moderation"], values: ["trust", "accountability"],
+      description: { purpose: "A forum that uses a tool to sort reports for its moderators", culture: "People still decide. The tool only drafts a note." } },
+    aiTools: { ...card.aiTools, tools: [{
+      id: "ait_nightwatch", name: "Night Watch", purpose: "moderation", purposeOther: null,
+      reason: "Reports sat unseen overnight. A shared inbox and a rota still missed some. Night Watch only sorts a report and drafts a note. It never hides a post or replies.",
+      modelVersion: "Claude Haiku 4.5, the version pinned on our server. We review that pin each season.",
+      modelLocation: "external", modelLocationOther: null, modelProvider: "anthropic", modelProviderOther: null,
+      inputs: "The report (what was flagged, and why), the text of the reported post, and whether the account is new. Not private messages, and not the reporter’s name.",
+      processing: "The report and the post are sent to Anthropic to draft a category and a short note. We ask them not to use it for training. We keep that draft on our own server, attached to the report, for 90 days, then delete it. The post stays in the forum.",
+      outputs: "A suggested category (spam, harassment, or needs a person) and a two-line note, both in the moderator queue. Nothing is removed, hidden, or answered until a moderator decides.",
+      operation: "always", operationOther: null, oversight: "moderator", oversightOther: null,
+      peopleAffected: "The person who was reported, the person who reported them, and anyone in the thread if a moderator later acts on the note. A wrong suggestion can bury a real report, or put attention on someone who did nothing wrong. A moderator still decides.",
+      memberChoices: "Members can mark their posts “don’t send to Night Watch” in settings. Concerns go to the moderator queue, or by email to the mod team.",
+    }] },
   })],
 ];
 for (const [name, check, fill, mode = "full"] of varieties) {

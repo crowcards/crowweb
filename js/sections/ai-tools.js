@@ -1,8 +1,9 @@
 // The AI Tools module: one block per AI tool or feature the community uses.
 // Optional (off until someone selects it). Each block is the same questions,
-// in three groups. A choice is one answer, as buttons; Other opens a short
-// text box, and External then asks which company. A block folds to its name
-// once it has one.
+// in three groups. Each group's title is a heading, so it doesn't read as
+// another field label. A choice is one answer, as buttons; Other opens a
+// short text box, and External then asks which company. A block folds to
+// its name once it has one.
 //
 //   const form = renderAiTools(container, card.aiTools, {}, { onInput, onCommit, setAside });
 //   form.collect()   → { tools: [{ id, name, purpose, … }] }
@@ -108,7 +109,7 @@ function renderTool(tool, { onInput, onCommit }, setAside) {
   });
   const processing = answer({
     label: "Processing",
-    hint: "Who receives the data? What happens to the data? Is data retained?",
+    hint: "What happens to the data? Is data stored somewhere? For how long?",
     value: tool.processing,
   });
   const outputs = answer({
@@ -180,7 +181,7 @@ function renderTool(tool, { onInput, onCommit }, setAside) {
   ];
   return {
     element: el("div", {}, ...groups.map(([label, fields]) => el("div", { className: "fields" },
-      el("p", { className: "mono-u ai-group", textContent: label }),
+      el("h3", { className: "ai-group", textContent: label }),
       ...fields))),
     collect,
     focus: () => name.focus(),
